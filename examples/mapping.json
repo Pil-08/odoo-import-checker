@@ -1,0 +1,12 @@
+{
+  "columns": {
+    "Referencia": "default_code",
+    "Descripción": "name",
+    "EAN": "barcode",
+    "Coste": "standard_price",
+    "PVP": "list_price",
+    "Peso (kg)": "weight"
+  },
+  "required": ["default_code", "name", "list_price"],
+  "decimal_mark": ","
+}

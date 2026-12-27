@@ -1,0 +1,9 @@
+﻿row;level;field;value;message
+5;error;list_price;3.95 €;is not a number written with decimal commas
+6;error;default_code;LLA-0220;is repeated in row 11
+8;error;barcode;2,00000E+12;has lost digits: Excel saved it as a number
+10;error;barcode;2000000000094;has a wrong digit: the check digit does not match
+11;error;default_code;LLA-0220;is repeated in row 6
+12;error;name;;is missing
+13;warning;list_price;2,95 €;is below the cost (3,40 €)
+14;error;(whole row);ABR-0001;has 7 columns instead of 6
