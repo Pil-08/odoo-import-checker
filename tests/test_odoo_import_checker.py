@@ -196,12 +196,24 @@ class FileTest(unittest.TestCase):
         values = [row["value"] for row in self.report_rows()]
         self.assertEqual(sorted(values), ["'=1+1", "'=1+1", "-3,20"])
 
-    def test_the_clean_file_does_not_carry_formulas_either(self):
-        code = self.run_checker(["=CMD|' /C calc'!A0;@SUM(1,2);;1;2"])
+    def test_the_report_guards_plus_codes_pipes_and_split_cells(self):
+        for reference in ("+00123", "|calc", "Paint;=CMD|calc"):
+            with self.subTest(reference=reference):
+                self.run_checker([f'"{reference}";Paint;;1;2', f'"{reference}";Brush;;1;3'])
+                values = [row["value"] for row in self.report_rows()]
+                self.assertEqual(values, ["'" + reference] * 2)
+
+    def test_the_clean_file_keeps_values_that_look_like_formulas(self):
+        products = [
+            ("+00123", "Charger 220V, +5V"),
+            ("-A9", "|calc"),
+            ("=1+1", "@SUM(1,2)"),
+            ("B2", "Paint;=CMD|calc"),
+        ]
+        code = self.run_checker([f'{reference};"{name}";;1;2' for reference, name in products])
         self.assertEqual(code, 0)
-        row = self.clean_rows()[0]
-        self.assertEqual(row["default_code"], "'=CMD|' /C calc'!A0")
-        self.assertEqual(row["name"], "'@SUM(1,2)")
+        kept = [(row["default_code"], row["name"]) for row in self.clean_rows()]
+        self.assertEqual(kept, products)
 
     def test_corrupted_excel_barcodes_are_not_reported_as_duplicates_of_each_other(self):
         code = self.run_checker(["A1;Paint;2,00000E+12;1;2", "B2;Brush;2,00000E+12;1;3"])
@@ -227,14 +239,6 @@ class FileTest(unittest.TestCase):
         (self.folder / "list_clean.csv").mkdir()
         self.assertEqual(self.run_checker(["A1;Paint;;1;2"]), 2)
         self.assertFalse((self.folder / "list_report.csv").exists())
-
-    def test_blocks_pipe_and_delimiter_split_formulas_and_plus_codes(self):
-        code = self.run_checker(['+00123;"Paint;=CMD|calc";;1;2', 'B2;|calc;;1;3'])
-        self.assertEqual(code, 0)
-        rows = self.clean_rows()
-        self.assertEqual(rows[0]["default_code"], "'+00123")
-        self.assertEqual(rows[0]["name"], "'Paint;=CMD|calc")
-        self.assertEqual(rows[1]["name"], "'|calc")
 
     def test_rejects_formula_in_mapping_field_names(self):
         bad = {**MAPPING, "columns": {**MAPPING["columns"], "EAN": "=CMD|calc"}}

@@ -83,6 +83,8 @@ Each supplier names its columns in its own way. A small JSON file says what each
 
 Any other Odoo field can be added to `columns`. Its values are copied as text, with the extra spaces removed. The separator (semicolon, comma or tab) and the encoding (UTF-8, UTF-16 or Windows-1252) are detected.
 
+A reference such as `+00123` is copied as it is too. Only the report, which is meant for Excel, puts an apostrophe in front of a value that looks like a formula. The clean file has no such guard, so import it straight into Odoo instead of opening it in Excel first.
+
 The exit code is `0` when there are no errors, `1` when some rows have them and `2` when the file or the mapping can't be used, or the results can't be written.
 
 ## What it doesn't do

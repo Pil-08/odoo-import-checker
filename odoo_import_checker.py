@@ -284,11 +284,12 @@ def check_table(
 
 
 def write_clean(path: Path, fields: list[str], rows: list[dict[str, str]]) -> None:
+    # No without_formulas() here: Odoo would import the apostrophe as part of
+    # the reference or the name.
     with path.open("w", encoding="utf-8", newline="") as file:
         writer = csv.DictWriter(file, fieldnames=fields)
         writer.writeheader()
-        for row in rows:
-            writer.writerow({field: without_formulas(row.get(field, "")) for field in fields})
+        writer.writerows(rows)
 
 
 def without_formulas(value: str) -> str:
